@@ -30,6 +30,11 @@ CRYPTOBOT_LINK = "https://t.me/send?start=IVJT7NWFK0J6"
 KLEIN_FILE_URL = "https://github.com/opencodess/klein-macro/releases/latest/download/KLEIN.exe"
 KLEIN_FILE_NAME = "Klein.exe"
 
+# Первый макрос (архив): бесплатно за подписку на канал
+LEGACY_FILE_URL = "https://github.com/opencodess/klein-bot/releases/download/v1.0/Klein.exe"
+LEGACY_FILE_NAME = "Klein.exe"
+LEGACY_CHANNEL = "@Kleinhvh"
+
 # Ссылка на баннер (из GitHub, raw формат)
 BANNER_URL = "https://raw.githubusercontent.com/opencodess/klein-bot/main/klein_banner.jpg"
 
@@ -95,6 +100,7 @@ def get_main_menu(has_access: bool) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🛒 Получить доступ", callback_data="get_access")],
         [InlineKeyboardButton(text="🎟️ Ввести промокод", callback_data="enter_promo")],
+        [InlineKeyboardButton(text="📦 Klein — первый макрос (бесплатно)", callback_data="legacy_menu")],
         [InlineKeyboardButton(text="👤 Профиль", callback_data="profile"),
          InlineKeyboardButton(text="🎁 Подарить", callback_data="gift")],
         [InlineKeyboardButton(text="ℹ️ О продукте", callback_data="about"),
@@ -105,6 +111,20 @@ def get_back_menu() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_menu")]
     ])
+
+def get_legacy_menu() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Скачать Klein (бесплатно)", callback_data="legacy_download")],
+        [InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_menu")]
+    ])
+
+async def is_channel_subscriber(bot: Bot, user_id: int) -> bool:
+    try:
+        member = await bot.get_chat_member(chat_id=LEGACY_CHANNEL, user_id=user_id)
+        return member.status in ("creator", "administrator", "member")
+    except Exception as e:
+        logger.error(f"channel check: {e}")
+        return False
 
 def get_admin_menu() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
@@ -598,6 +618,53 @@ async def process_broadcast(message: Message, state: FSMContext):
         reply_markup=get_admin_menu()
     )
     await state.clear()
+
+@router.callback_query(F.data == "legacy_menu")
+async def legacy_menu(callback: CallbackQuery):
+    text = (
+        "<b>Klein — первый макрос</b>\n\n"
+        "Архивная версия, бесплатно.\n"
+        "Доступ по подписке на канал @Kleinhvh."
+    )
+    try:
+        await callback.message.edit_text(text, reply_markup=get_legacy_menu(), parse_mode='HTML')
+    except Exception:
+        await callback.message.answer(text, reply_markup=get_legacy_menu(), parse_mode='HTML')
+    await callback.answer()
+
+@router.callback_query(F.data == "legacy_download")
+async def legacy_download(callback: CallbackQuery):
+    uid = callback.from_user.id
+    if not await is_channel_subscriber(callback.bot, uid):
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="Подписаться на канал", url=CHANNEL_LINK)],
+            [InlineKeyboardButton(text="Я подписался", callback_data="legacy_download")],
+            [InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_menu")]
+        ])
+        try:
+            await callback.message.edit_text(
+                "Для скачивания подпишись на канал @Kleinhvh, потом нажми «Я подписался».",
+                reply_markup=kb
+            )
+        except Exception:
+            await callback.message.answer(
+                "Для скачивания подпишись на канал @Kleinhvh, потом нажми «Я подписался».",
+                reply_markup=kb
+            )
+        await callback.answer()
+        return
+    try:
+        doc = URLInputFile(url=LEGACY_FILE_URL, filename=LEGACY_FILE_NAME)
+        await callback.bot.send_document(
+            callback.from_user.id,
+            document=doc,
+            caption="📦 <b>Klein</b> — первый макрос\n\nЗапуск: Подробнее → Всё равно запустить",
+            parse_mode="HTML"
+        )
+    except Exception as e:
+        logger.error(f"legacy send: {e}")
+        await callback.message.answer("Не удалось отправить файл. Напиши @oftencom")
+    await callback.answer()
 
 @router.callback_query(F.data == "get_access")
 async def get_access(callback: CallbackQuery):
