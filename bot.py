@@ -8,6 +8,7 @@ from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKe
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+import aiohttp
 from aiohttp import web
 import threading
 import logging
@@ -19,6 +20,10 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+
+# Сервер лицензий: выдаём настоящие ключи, которые понимает макрос
+LICENSE_API = os.getenv("LICENSE_API", "https://klein-relay.onrender.com")
+LICENSE_ADMIN_TOKEN = os.getenv("LICENSE_ADMIN_TOKEN", "")
 
 # ===== ССЫЛКИ =====
 CHANNEL_LINK = "https://t.me/Kleinhvh"
@@ -278,7 +283,11 @@ async def deliver_product(user_id: int, username: str, is_gift: bool = False, bo
     if bot is None:
         logger.error("deliver_product: bot is None!")
         return
-    license_key = f"KLEIN-GIFT-{user_id}" if is_gift else f"KLEIN-BUY-{user_id}"
+    license_key = await issue_real_license()
+    if not license_key:
+        await bot.send_message(user_id, "⚠️ Не удалось выдать ключ автоматически. Напишите @oftencom — выдадим вручную.")
+        logger.error("deliver_product: no license issued")
+        return
     
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute(
@@ -311,6 +320,29 @@ async def deliver_product(user_id: int, username: str, is_gift: bool = False, bo
         logger.error(f"Ошибка отправки файла: {e}")
         await bot.send_message(user_id, f"{caption}\n\n⚠️ Ошибка автовыдачи. Напишите: @oftencom", parse_mode="Markdown")
 
+async def issue_real_license() -> str | None:
+    """Запрашивает настоящий ключ у сервера лицензий."""
+    if not LICENSE_ADMIN_TOKEN:
+        logger.error("LICENSE_ADMIN_TOKEN не задан — ключ не выдан")
+        return None
+    url = LICENSE_API.rstrip('/') + '/admin/keys'
+    headers = {'X-Admin-Token': LICENSE_ADMIN_TOKEN, 'content-type': 'application/json'}
+    body = {'count': 1, 'days': 36500, 'devices': 1, 'lifetime': True}
+    try:
+        timeout = aiohttp.ClientTimeout(total=20)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(url, json=body, headers=headers) as resp:
+                if resp.status != 200:
+                    logger.error(f"issue license: HTTP {resp.status}")
+                    return None
+                data = await resp.json()
+                keys = data.get('keys') or []
+                return keys[0] if keys else None
+    except Exception as e:
+        logger.error(f"issue license: {e}")
+        return None
+
+@router.pre_checkout_query()
 @router.pre_checkout_query()
 async def pre_checkout(pre_checkout: PreCheckoutQuery):
     await pre_checkout.answer(ok=True)
