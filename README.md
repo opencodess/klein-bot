@@ -31,8 +31,8 @@ python bot.py
 
 ## Связанные проекты
 
-- [klein-macro](https://github.com/tytvvv6-source/klein-macro) — клиент KLEIN для Windows
-- Сайт: https://tytvvv6-source.github.io/klein-macro/
+- [klein-macro](https://github.com/opencodess/klein-macro) — клиент KLEIN для Windows
+- Сайт: https://opencodess.github.io/klein-macro/
 - Лот на FunPay: https://funpay.com/lots/offer?id=84321875
 
 ---
