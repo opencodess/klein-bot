@@ -241,12 +241,12 @@ async def gift_process_username(message: Message, state: FSMContext):
     await state.update_data(target_username=target)
     
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="⭐ Telegram Stars (100 ⭐)", callback_data="gift_pay_stars")],
+        [InlineKeyboardButton(text="⭐ Telegram Stars (300 ⭐)", callback_data="gift_pay_stars")],
         [InlineKeyboardButton(text="💳 CryptoBot", url=CRYPTOBOT_LINK)],
         [InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_menu")]
     ])
     await message.answer(
-        f"🎯 Получатель: **@{target}**\n\nСтоимость: **100 Stars**\n\nВыберите способ оплаты:",
+        f"🎯 Получатель: **@{target}**\n\nСтоимость: **300 Stars**\n\nВыберите способ оплаты:",
         reply_markup=kb,
         parse_mode="Markdown"
     )
@@ -267,7 +267,7 @@ async def gift_pay_stars(callback: CallbackQuery, state: FSMContext):
         payload=f"gift:{target_username}",
         provider_token="",
         currency="XTR",
-        prices=[LabeledPrice(label="KLEIN Gift", amount=100)],
+        prices=[LabeledPrice(label="KLEIN Gift", amount=300)],
         start_parameter="klein_gift"
     )
     await callback.message.delete()
@@ -678,11 +678,11 @@ async def get_access(callback: CallbackQuery):
         text = (
             f"🛒 <b>Покупка KLEIN</b>\n\n"
             f"<b>Товар:</b> KLEIN Macro (Доступ навсегда)\n"
-            f"<b>Цена:</b> 100 Stars\n\n"
+            f"<b>Цена:</b> 300 Stars\n\n"
             f"Выберите способ оплаты:"
         )
         keyboard = InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="⭐ Telegram Stars (100 ⭐)", callback_data="pay_stars")],
+            [InlineKeyboardButton(text="⭐ Telegram Stars (300 ⭐)", callback_data="pay_stars")],
             [InlineKeyboardButton(text="💳 CryptoBot", url=CRYPTOBOT_LINK)],
             [InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_menu")]
         ])
@@ -705,7 +705,7 @@ async def pay_stars(callback: CallbackQuery):
         payload="klein_access_100",
         provider_token="",
         currency="XTR",
-        prices=[LabeledPrice(label="Доступ KLEIN", amount=100)],
+        prices=[LabeledPrice(label="Доступ KLEIN", amount=300)],
         start_parameter="klein_stars"
     )
     await callback.message.delete()
