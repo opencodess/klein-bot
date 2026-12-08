@@ -27,7 +27,7 @@ OWNER_LINK = "https://t.me/oftencom"
 CRYPTOBOT_LINK = "https://t.me/send?start=IVJT7NWFK0J6"
 
 # Ссылка на файл Klein.exe (из GitHub Releases)
-KLEIN_FILE_URL = "https://github.com/opencodess/klein-bot/releases/download/v1.0/Klein.exe"
+KLEIN_FILE_URL = "https://github.com/opencodess/klein-macro/releases/latest/download/KLEIN.exe"
 KLEIN_FILE_NAME = "Klein.exe"
 
 # Ссылка на баннер (из GitHub, raw формат)
