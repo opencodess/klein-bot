@@ -27,11 +27,11 @@ OWNER_LINK = "https://t.me/oftencom"
 CRYPTOBOT_LINK = "https://t.me/send?start=IVJT7NWFK0J6"
 
 # Ссылка на файл Klein.exe (из GitHub Releases)
-KLEIN_FILE_URL = "https://github.com/tytvvv6-source/klein-bot/releases/download/v1.0/Klein.exe"
+KLEIN_FILE_URL = "https://github.com/opencodess/klein-bot/releases/download/v1.0/Klein.exe"
 KLEIN_FILE_NAME = "Klein.exe"
 
 # Ссылка на баннер (из GitHub, raw формат)
-BANNER_URL = "https://raw.githubusercontent.com/tytvvv6-source/klein-bot/main/klein_banner.jpg"
+BANNER_URL = "https://raw.githubusercontent.com/opencodess/klein-bot/main/klein_banner.jpg"
 
 # ===== СОСТОЯНИЯ (FSM) =====
 class SupportStates(StatesGroup):
