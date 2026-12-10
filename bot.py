@@ -103,12 +103,12 @@ async def check_banned(user_id: int) -> bool:
 # ===== КЛАВИАТУРЫ =====
 def get_main_menu(has_access: bool) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🛒 Получить доступ", callback_data="get_access")],
+        [InlineKeyboardButton(text="💎 KLEIN PRO — подписка", callback_data="get_access")],
         [InlineKeyboardButton(text="🎟️ Ввести промокод", callback_data="enter_promo")],
-        [InlineKeyboardButton(text="📦 Klein — первый макрос (бесплатно)", callback_data="legacy_menu")],
+        [InlineKeyboardButton(text="🆓 Бесплатные макросы (архив)", callback_data="legacy_menu")],
         [InlineKeyboardButton(text="👤 Профиль", callback_data="profile"),
          InlineKeyboardButton(text="🎁 Подарить", callback_data="gift")],
-        [InlineKeyboardButton(text="ℹ️ О продукте", callback_data="about"),
+        [InlineKeyboardButton(text="ℹ️ О KLEIN PRO", callback_data="about"),
          InlineKeyboardButton(text=" Поддержка", callback_data="support")],
     ])
 
@@ -119,7 +119,7 @@ def get_back_menu() -> InlineKeyboardMarkup:
 
 def get_legacy_menu() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Скачать Klein (бесплатно)", callback_data="legacy_download")],
+        [InlineKeyboardButton(text="⬇️ Скачать архивный KLEIN (бесплатно)", callback_data="legacy_download")],
         [InlineKeyboardButton(text="◀️ Назад", callback_data="back_to_menu")]
     ])
 
@@ -654,9 +654,13 @@ async def process_broadcast(message: Message, state: FSMContext):
 @router.callback_query(F.data == "legacy_menu")
 async def legacy_menu(callback: CallbackQuery):
     text = (
-        "<b>Klein — первый макрос</b>\n\n"
-        "Архивная версия, бесплатно.\n"
-        "Доступ по подписке на канал @Kleinhvh."
+        "<b>🆓 Архивный KLEIN — бесплатный макрос</b>\n\n"
+        "Это <b>старая версия</b>, отдельный продукт.\n"
+        "Она <b>не входит</b> в платную подписку и работает без лицензии.\n\n"
+        "<b>Что это:</b> простой спам-макрос для Blade Ball.\n"
+        "<b>Чего в нём нет:</b> триггера, авто-отбивания, обновлений и поддержки.\n\n"
+        "Актуальная платная версия — кнопка «🛒 Получить доступ».\n\n"
+        "Доступ к архиву — по подписке на канал @Kleinhvh."
     )
     try:
         await callback.message.edit_text(text, reply_markup=get_legacy_menu(), parse_mode='HTML')
@@ -690,7 +694,7 @@ async def legacy_download(callback: CallbackQuery):
         await callback.bot.send_document(
             callback.from_user.id,
             document=doc,
-            caption="📦 <b>Klein</b> — первый макрос\n\nЗапуск: Подробнее → Всё равно запустить",
+            caption="🆓 <b>Архивный KLEIN</b> — бесплатный макрос (старая версия)\n\nЭто не платный продукт, лицензия не нужна.\nЗапуск: Подробнее → Всё равно запустить",
             parse_mode="HTML"
         )
     except Exception as e:
@@ -708,8 +712,8 @@ async def get_access(callback: CallbackQuery):
         keyboard = get_back_menu()
     else:
         text = (
-            f"🛒 <b>Покупка KLEIN</b>\n\n"
-            f"<b>Товар:</b> KLEIN Macro (Доступ навсегда)\n"
+            f"🛒 <b>KLEIN PRO — основной платный продукт</b>\n\n"
+            f"<b>Товар:</b> KLEIN PRO (доступ навсегда)\n"
             f"<b>Цена:</b> 300 Stars\n\n"
             f"Выберите способ оплаты:"
         )
